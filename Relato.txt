@@ -1,0 +1,11 @@
+ASR 05 | Experimento com multithreading
+
+Comparei a calculadora da ASR 04 em três configurações: cliente e servidor sequenciais, apenas o servidor com threads e threads nas duas pontas. O cliente gerou 1.000 pedidos pseudoaleatórios com semente 344. Cada pedido abriu uma conexão TCP e fez uma operação. As mesmas operações foram usadas em todas as condições, com verificação das 1.000 respostas, aquecimento de 32 pedidos e cinco medições por condição. A ordem dos modos foi alternada. No modo concorrente, havia até 32 solicitações por rodada. A medição incluiu envio, execução e retorno. O ensaio rodou em loopback no macOS arm64 (Apple M2, Python 3.10.14), com a calculadora sem atraso e com espera simulada de 1 ms por requisição.
+
+Medianas de tempo e vazão
+Modo                              Sem atraso               Espera simulada
+Cliente e servidor sequenciais    0,1136 s | 8.799,8 req/s  2,1327 s |   468,9 req/s
+Threads apenas no servidor        0,1492 s | 6.700,7 req/s  2,2098 s |   452,5 req/s
+Threads em cliente e servidor     0,2108 s | 4.744,7 req/s  0,2367 s | 4.225,1 req/s
+
+A calculadora sem atraso executa pouco trabalho. Nesse cenário, criação e sincronização de threads, escalonamento e contenção custaram mais do que a sobreposição economizou. Threads apenas no servidor não ajudaram, pois o cliente sequencial esperava o resultado antes de emitir a próxima requisição. Com a espera simulada, threads nas duas pontas permitiram sobrepor as esperas e a vazão foi cerca de nove vezes a sequencial. O atraso efetivo no cenário sequencial inclui escalonamento e demais custos e pode superar 1 ms. O ensaio representa o host e as cargas medidos, e os CSVs registram todas as cinco repetições em cada condição.
